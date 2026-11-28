@@ -70,7 +70,7 @@ def run_s2d_jfb(config_oc, config_train, full_AD_mode=False, device="cpu"):
     #phi_net.soc_problem = stochastic2D_std
     tracked_iters = 1
     stochastic2D_std.track_all_fp_iters = full_AD_mode
-    implicit_net = ImplicitNetSOC(stochastic2D_std.state_dim, stochastic2D_std.control_dim, max_iters=int(100-tracked_iters), alpha=1e-2, tol=1e-4, tracked_iters=tracked_iters, soc_problem=stochastic2D_std, p_net=phi_net, dev=device).to(device)
+    implicit_net = ImplicitNetSOC(stochastic2D_std.state_dim, stochastic2D_std.control_dim, max_iters=int(1000-tracked_iters), alpha=1e-2, tol=1e-4, tracked_iters=tracked_iters, soc_problem=stochastic2D_std, p_net=phi_net, dev=device).to(device)
     optimizer_std = torch.optim.Adam(implicit_net.parameters(), lr=config_train['lr'])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer_std, mode="min", factor=0.5, patience=25, min_lr=1e-8)
     trainer_std = OptimalControlTrainer(implicit_net, stochastic2D_std, optimizer_std, scheduler=scheduler,ver=True, device=device)
@@ -81,7 +81,7 @@ def run_s2d_jfb(config_oc, config_train, full_AD_mode=False, device="cpu"):
         save_model_name = f"best_policy_FullAD_BatchSize_{config_oc['batch_size']}_nt_{config_oc['nt']}_{time.ctime().replace(' ','_').replace(':','_')}"
 
     z0_std = stochastic2D_std.sample_initial_condition()
-    trainer_std.train(z0_std, num_epochs=config_train['epochs'], plot_frequency=100, save_model_name=save_model_name)
+    trainer_std.train(z0_std, num_epochs=config_train['epochs'], plot_frequency=1500, save_model_name=save_model_name)
     z0_eval = stochastic2D_std.ic_mean.repeat(config_oc['batch_size'], 1)
     phi_nn, J_nn, error = stochastic2D_std.evaluate(u=implicit_net, z0=z0_eval)
     print(f"{save_model_name} | Phi_NN: {phi_nn:.6f} | J_NN: {J_nn:.6f} | Error: {error:.6f}")
@@ -128,14 +128,14 @@ def main():
     parser.add_argument("--batch_size", type=int, default=32, help="Trajectories per step (default: 32)")
     parser.add_argument("--nt", type=int, default=20, help="Time steps on [0, t_final] (default: 20)")
     parser.add_argument("--t_final", type=float, default=1.0, help="Horizon (default: 1.0)")
-    parser.add_argument("--epochs", type=int, default=500, help="Epochs per trial (default: 500)")
-    parser.add_argument("--lr", type=float, default=1.0e-3, help="Adam learning rate (default: 1e-3)")
+    parser.add_argument("--epochs", type=int, default=2000, help="Epochs per trial (default: 500)")
+    parser.add_argument("--lr", type=float, default=1.0e-8, help="Adam learning rate (default: 1e-3)")
     parser.add_argument("--n_trials", type=int, default=1, help="Repeated runs. The seed is set once (default: 1)")
     parser.add_argument("--hidden", type=int, default=64, help="Phi hidden width (default: 64)")
     parser.add_argument("--device", type=str, default="cpu", help="cpu, cuda, or cuda:N (default: cpu)")
     parser.add_argument("--seed", type=int, default=1015, help="Random seed (default: 1015)")
     parser.add_argument("--ic_var", type = float, default=0.0, help="Initial variance")
-    parser.add_argument("--plot_frequency", type=int, default=10, help="Plot frequency")
+    parser.add_argument("--plot_frequency", type=int, default=2000, help="Plot frequency")
     parser.add_argument("--c",type=float, default=150.0,help="Coefficient of the hill Q(z) (default: 500)")
 
     args = parser.parse_args()
@@ -167,7 +167,7 @@ def main():
         "lr": args.lr,
         "epochs": args.epochs,
     }
-    
+
     #plot_frequency = args.plot_every if args.plot_every > 0 else None
 
     print(f"device={args.device}  seed={args.seed}  trials={args.n_trials}")
