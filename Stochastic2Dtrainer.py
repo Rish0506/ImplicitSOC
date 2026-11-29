@@ -70,9 +70,9 @@ def run_s2d_jfb(config_oc, config_train, full_AD_mode=False, device="cpu"):
     #phi_net.soc_problem = stochastic2D_std
     tracked_iters = 1
     stochastic2D_std.track_all_fp_iters = full_AD_mode
-    implicit_net = ImplicitNetSOC(stochastic2D_std.state_dim, stochastic2D_std.control_dim, max_iters=int(1000-tracked_iters), alpha=1e-2, tol=1e-4, tracked_iters=tracked_iters, soc_problem=stochastic2D_std, p_net=phi_net, dev=device).to(device)
+    implicit_net = ImplicitNetSOC(stochastic2D_std.state_dim, stochastic2D_std.control_dim, max_iters=int(1000-tracked_iters), alpha=1e-1, tol=1e-4, tracked_iters=tracked_iters, soc_problem=stochastic2D_std, p_net=phi_net, dev=device).to(device)
     optimizer_std = torch.optim.Adam(implicit_net.parameters(), lr=config_train['lr'])
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer_std, mode="min", factor=0.5, patience=25, min_lr=1e-8)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer_std, mode="min", factor=0.5, patience=40, min_lr=1e-8)
     trainer_std = OptimalControlTrainer(implicit_net, stochastic2D_std, optimizer_std, scheduler=scheduler,ver=True, device=device)
     trainer_std.set_mode("standard")
 
