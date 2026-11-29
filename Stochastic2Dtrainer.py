@@ -135,7 +135,7 @@ def main():
     parser.add_argument("--device", type=str, default="cpu", help="cpu, cuda, or cuda:N (default: cpu)")
     parser.add_argument("--seed", type=int, default=1015, help="Random seed (default: 1015)")
     parser.add_argument("--ic_var", type = float, default=0.0, help="Initial variance")
-    parser.add_argument("--plot_frequency", type=int, default=2000, help="Plot frequency")
+    parser.add_argument("--plot_frequency", type=int, default=100, help="Plot frequency")
     parser.add_argument("--c",type=float, default=150.0,help="Coefficient of the hill Q(z) (default: 500)")
 
     args = parser.parse_args()
