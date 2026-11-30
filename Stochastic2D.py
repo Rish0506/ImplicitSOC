@@ -84,6 +84,17 @@ class Stochastic2D(ImplicitSOC):
     def compute_grad_L_z(self, t, z, u):
         z = z.view(-1, self.state_dim)
         return self.compute_grad_Q_z(z)
+    
+    def compute_grad_H_u(self, t, z, u, p, phi_net):
+        # For Stochastic2D, f = u and sigma is constant.
+        # Therefore H_u = -alphaL * L_u - p.
+        return -self.alphaL * self.compute_grad_lagrangian(t, z, u) - p
+
+    def compute_grad_H_z(self, t, z, u, p, phi_net):
+        # For Stochastic2D, f_z = 0 and sigma_z = 0.
+        # Therefore H_z = -alphaL * L_z.
+        return -self.alphaL * self.compute_grad_L_z(t, z, u)
+    
     def compute_sigma(self, t, z, u):
         return self.sigma.unsqueeze(0).expand(z.shape[0],-1,-1)
     
