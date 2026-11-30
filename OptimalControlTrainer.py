@@ -307,7 +307,10 @@ class OptimalControlTrainer:
             policy_before_step = copy.deepcopy(self.policy.state_dict())
             step_info = self.train_epoch(z0)
             # Supplies the reported loss to scheduler to update the learning rate if needed.
-            self.scheduler.step(step_info['loss'])
+            if isinstance(self.scheduler, torch.optim.lr_scheduler.CosineAnnealingLR):
+                self.scheduler.step()
+            else:
+                self.scheduler.step(step_info['loss'])
 
             # Reads the CPU memory in bytes and divides by 1024 twice to convert into megabytes(MB). 
             memory_MB = process.memory_info().rss / 1024 / 1024
