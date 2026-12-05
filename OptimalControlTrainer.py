@@ -295,6 +295,7 @@ class OptimalControlTrainer:
         #  This object allows you to monitor and retrieve information about the current process, such as memory usage, CPU usage, and other system-related metrics.
         process = psutil.Process(os.getpid())
         # Loops for epoch 1 through total no of epochs. 
+        z0_plot = z0
         for epoch in range(1, num_epochs + 1):
             # GPU Memory usage (in MB)
             # initialize GPU memory usage 
@@ -305,6 +306,7 @@ class OptimalControlTrainer:
             epoch_start_time = time.time()
             # perfomrs on training update and recives it dictionary of metrices. The same supplies z0 is reused each epoch
             policy_before_step = copy.deepcopy(self.policy.state_dict())
+            z0 = self.soc_problem.sample_initial_condition()
             step_info = self.train_epoch(z0)
             # Supplies the reported loss to scheduler to update the learning rate if needed.
             if isinstance(self.scheduler, torch.optim.lr_scheduler.CosineAnnealingLR):
@@ -392,7 +394,7 @@ class OptimalControlTrainer:
                 self.policy.load_state_dict(torch.load(save_path, map_location=self.device,weights_only=True))
                 self.policy.eval()
                 with torch.no_grad():
-                    z_traj = self.soc_problem.generate_trajectory(self.policy, z0,self.soc_problem.nt, return_full_trajectory=True)
+                    z_traj = self.soc_problem.generate_trajectory(self.policy, z0_plot,self.soc_problem.nt, return_full_trajectory=True)
                 self.soc_problem.plot_trajectories(z_traj.detach(), filename=os.path.join(save_dir, f'trajectories_{save_model_name}_epoch{epoch:04d}.png'))
                 # Immediately after plotting, before self.policy.train():
                 self.policy.load_state_dict(current_state)
